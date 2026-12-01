@@ -1,0 +1,9 @@
+# Routed expert output capture
+
+The unit starts with source activations and fixed router assignments and ends at each source's weighted sum of routed experts after the native combine. The locked vLLM runner exposes the result at the return of `_maybe_combine`. On runners with shared experts, this is the second item of the pair. Any outer routed scaling, shared-expert addition and residual are beyond this interface.
+
+Run `bash capture.sh GLM`, `bash capture.sh QWEN35` or `bash capture.sh DSV2L` on a prepared node. Each invocation creates a new attempt directory under `$EDMIR_RUN_ROOT/full-layer-capture` and uses the original capture command, request set, tuning files and model-specific layer. The optional worker hook writes files beside the original v3 files. The hook binds each sidecar to the original tensor and receipt digests, run, step, model layer and rank. It verifies that the weights applied by the native down projection match the captured top-k weights and preserves the native down-kernel configuration and alignment.
+
+After copying the complete attempt off the GPU node, run `python validate_cpu.py WORKERS MODEL_PHASE --out fp32.json` for each phase. This evaluates a direct FP32 reference on the live tokens using the checked source rows, global expert assignments and weights from every rank. The capture command performs the less expensive identity and shape checks on-node first. A timed comparison requires implementations of each complete candidate and the matched native path, with source-located outputs, the same routes, and a shared candidate combine.
+
+`python cpu_check.py` exercises both return conventions, source-token ordering, weighted combination, layout simulations and a wrong-output control using bounded fixtures for each planned model and phase. These are CPU functional tests. The capture tool has no performance timing loop.
