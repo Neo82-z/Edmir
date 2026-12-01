@@ -1,0 +1,15 @@
+{
+  "schema": "edmir.snapshot-correctness-queue.v1",
+  "origin": "Functional checks, without performance timing. Original registered snapshot identities are bound by RUN.json.",
+  "inplace_arms": ["D_GATHER16_Q8_G2_K64_W_R", "D_GATHER64_Q1_G4_K64_W_R"],
+  "inplace_epochs": {"fresh": 4, "captured": null},
+  "scaled_max_error_limit": 0.02,
+  "cases": [
+    {"unit": "QWEN35_DECODE", "pull": true},
+    {"unit": "DSV2L_DECODE", "pull": true},
+    {"unit": "GLM_PREFILL", "pull": true},
+    {"unit": "QWEN35_PREFILL", "pull": true},
+    {"unit": "DSV2L_PREFILL", "pull": true},
+    {"unit": "GLM_DECODE", "pull": false}
+  ]
+}
