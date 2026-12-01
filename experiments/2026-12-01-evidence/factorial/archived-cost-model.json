@@ -1,0 +1,156 @@
+{
+ "crossover": {
+  "DSV2L": {
+   "held_out": 7.858825200798393,
+   "measured": [
+    4,
+    32
+   ],
+   "model": 7.7178786375474075,
+   "n": 2816,
+   "staged_row_pull": 2433.782549239395
+  },
+  "GLM": {
+   "held_out": 7.466531760398833,
+   "measured": [
+    2,
+    16
+   ],
+   "model": 7.034288535236389,
+   "n": 3072,
+   "staged_row_pull": 2548.001562196109
+  },
+  "QWEN35": {
+   "held_out": 48.23828000803905,
+   "measured": [
+    16,
+    64
+   ],
+   "model": 24.13782828238933,
+   "n": 1024,
+   "staged_row_pull": 1852.4921712604855
+  }
+ },
+ "large": {
+  "break_even_width": 1844.983072173673,
+  "in_place_per_row_col_ns": 0.031126562739235086,
+  "per_snapshot_in_place_per_row_col_ns": {
+   "DeepSeek-V2-Lite": 0.03292863548227823,
+   "GLM": 0.029788782150720308,
+   "Qwen3.5": 0.02953841291660438
+  },
+  "predicted_ratio": {
+   "DeepSeek-V2-Lite": 0.8520596668932983,
+   "GLM": 0.8286351344562406,
+   "Qwen3.5": 1.3439748480715101
+  },
+  "pull_per_row_col_ns": 0.017772186536654105,
+  "pull_per_row_ns": 24.638598033200843
+ },
+ "paths": {
+  "D_MRG16_Q8_G2_K64_W": {
+   "fixed_us": 117.7588895459076,
+   "host_issue_us": 84.55275,
+   "label": "In place, small",
+   "max_error": 0.19619644087245536,
+   "median_error": 0.051961092716003465,
+   "per_row_col_ns": 0.09869453173469843,
+   "per_row_ns": 4.338736671082797
+  },
+  "PULLR_SLT": {
+   "fixed_us": 139.51566635828593,
+   "host_issue_us": 120.28425000000001,
+   "label": "Block pull",
+   "max_error": 0.23042792499294684,
+   "median_error": 0.03949361816137875,
+   "per_row_col_ns": 0.015511182624317927,
+   "per_row_ns": 19.61857794389614
+  },
+  "PULLW_SLT": {
+   "fixed_us": 131.16220827792878,
+   "host_issue_us": 118.20475,
+   "label": "Row pull",
+   "max_error": 0.2487310112219554,
+   "median_error": 0.07167839806877385,
+   "per_row_col_ns": 0.016288303752677008,
+   "per_row_ns": 19.3123752200327
+  },
+  "SLT": {
+   "fixed_us": 192.5376067325061,
+   "host_issue_us": 186.95275,
+   "label": "All-to-All staging",
+   "max_error": 0.10024926301288528,
+   "median_error": 0.049250940189269676,
+   "per_row_col_ns": 0.016840281172933826,
+   "per_row_ns": 14.605742930719673
+  }
+ },
+ "snapshots": {
+  "DSV2L_DECODE": {
+   "in_place_ms": 0.14168731376344176,
+   "measured_large": 1.0255443620417466,
+   "measured_small": 1.2305992919399849,
+   "n": 2816,
+   "predicted_in_place_ms": 0.1273558158391314,
+   "predicted_pull_ms": 0.1333783363899062,
+   "predicted_small": 1.047288932280738,
+   "pull_ms": 0.17420875338153935,
+   "rows": 34
+  },
+  "DSV2L_PREFILL": {
+   "in_place_ms": 4.092077627723324,
+   "measured_large": 0.8378234221709266,
+   "measured_small": 0.2960378383276842,
+   "n": 2816,
+   "predicted_in_place_ms": 4.1654036849820555,
+   "predicted_pull_ms": 1.0658468296236991,
+   "predicted_small": 0.255880800573184,
+   "pull_ms": 1.2113245397027173,
+   "rows": 14340
+  },
+  "GLM_DECODE": {
+   "in_place_ms": 0.12850654288790123,
+   "measured_large": 0.7868505901511718,
+   "measured_small": 1.0796815493060603,
+   "n": 3072,
+   "predicted_in_place_ms": 0.12513956966174944,
+   "predicted_pull_ms": 0.13282660934228696,
+   "predicted_small": 1.0614277298644663,
+   "pull_ms": 0.13801776324444617,
+   "rows": 24
+  },
+  "GLM_PREFILL": {
+   "in_place_ms": 3.4219070550812742,
+   "measured_large": 0.8867376917683484,
+   "measured_small": 0.28697051704615434,
+   "n": 3072,
+   "predicted_in_place_ms": 3.444907980099774,
+   "predicted_pull_ms": 0.8814603380817154,
+   "predicted_small": 0.25587340595849123,
+   "pull_ms": 0.9823438874270303,
+   "rows": 10819
+  },
+  "QWEN35_DECODE": {
+   "in_place_ms": 0.11479968408710887,
+   "measured_large": 0.8439917968065113,
+   "measured_small": 1.3018031218598447,
+   "n": 1024,
+   "predicted_in_place_ms": 0.1267180542051378,
+   "predicted_pull_ms": 0.13422149413026457,
+   "predicted_small": 1.0592136611644922,
+   "pull_ms": 0.14843636734978394,
+   "rows": 85
+  },
+  "QWEN35_PREFILL": {
+   "in_place_ms": 2.9276898178549415,
+   "measured_large": 1.3721812887895348,
+   "measured_small": 0.4390559617764632,
+   "n": 1024,
+   "predicted_in_place_ms": 2.970673122856302,
+   "predicted_pull_ms": 1.1053467984564316,
+   "predicted_small": 0.3720863093121604,
+   "pull_ms": 1.2884743315133407,
+   "rows": 27067
+  }
+ }
+}
