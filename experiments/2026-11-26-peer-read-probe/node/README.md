@@ -17,9 +17,11 @@ GPU 节点往外传数据时每条连接约 170 KB/s，往本机或 CPU 节点�
 ## 2026-11-27：新节点的三条命令
 
     # 本机。密钥要在 ssh-agent 里（ssh-add ~/Downloads/private_key.pem），GPU 节点靠 agent 转发去连 CPU 节点。
-    scp -i ~/Downloads/private_key.pem bootstrap.sh shadeform@<GPU>:/tmp/ && ssh -A -i ~/Downloads/private_key.pem shadeform@<GPU> 'bash /tmp/bootstrap.sh core'
+    scp -i ~/Downloads/private_key.pem bootstrap.sh shadeform@<GPU>:/tmp/ && ssh -A -i ~/Downloads/private_key.pem shadeform@<GPU> 'CPU=reader@archive.example.org CPU_HOSTKEY_SHA256=SHA256:REPLACE_ME bash /tmp/bootstrap.sh core'
     ./push_code.sh shadeform@<GPU>
     ssh -i ~/Downloads/private_key.pem shadeform@<GPU> 'cd /srv/edmir-run && ./setup.sh'
+
+用自己的归档节点 SSH 目标替换 `reader@archive.example.org`，并从可信渠道取得对应 ED25519 主机密钥的 SHA256 指纹。
 
 `bootstrap.sh core` 只拉回放需要的东西（代码、桥接库、CPU 回执、镜像、11-26 的采集，约 14 GB）；镜像按 8 段并行拉。
 `bootstrap.sh models` 拉三个模型和工具（约 160 GB），只有新的采集需要，放在后台、低优先级，
