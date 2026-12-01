@@ -1,0 +1,10 @@
+{
+  "schema": "edmir.nvlink-counter-design.v1",
+  "units": ["GLM_M1024", "QWEN35_M1024", "DSV2L_M1024"],
+  "arms": ["SLT", "PULLW_SLT", "PULLR_SLT", "D_MRG16_Q8_G2_K64_W", "D_MRG64_Q1_G4_K64_W", "D_Q4_G2", "BNEW_Q4_G2"],
+  "seed": "20261127",
+  "warmup": 20,
+  "iterations": 100,
+  "scope": "cumulative NVLink data payload, including each full path and its barriers; TX and RX reported separately per endpoint",
+  "ncu_smoke": {"unit": "GLM_M0001", "arm": "PULLW_SLT", "rank": 0, "kernel": "copy_rows", "launch_count": 1, "metric": "sm__cycles_elapsed.avg"}
+}
