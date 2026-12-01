@@ -87,7 +87,8 @@ def save_output(state, layer, result, file_sha, save):
         gate_up_sha256=base["snapshot_sha256"], gate_up_receipt_sha256=file_sha(stem.with_suffix(".json")),
         payload_sha256=file_sha(target.with_suffix(".pt")), source_lock_sha256=base["source_lock_sha256"],
         request_sha256=base["request_sha256"], down_config=data["down_config"],
-        capture_extension_sha256=file_sha(Path(__file__)), activation="silu(gate) * up",
+        capture_extension_sha256=file_sha(Path(__file__)), native_backend=getattr(state, "full_native_backend", {}),
+        activation="silu(gate) * up",
         weighting="down projection applies router weight once", shared_present=shared))
 
 
@@ -110,6 +111,16 @@ def enable(base):
         if len(layers) != 1:
             raise ValueError("expected one target FusedMoE")
         layer = layers[0]
+        method = layer.runner.quant_method
+        native_kernel = getattr(method, "moe_kernel", None)
+        typename = lambda x: None if x is None else type(x).__module__ + "." + type(x).__qualname__
+        state.full_native_backend = dict(
+            method=typename(method), kernel=typename(native_kernel),
+            prepare_finalize=typename(getattr(native_kernel, "prepare_finalize", None)),
+            experts=typename(getattr(native_kernel, "fused_experts", None)),
+            kernel_owns_shared=getattr(native_kernel, "owns_shared_experts", None),
+            runner_dispatch_before_router=layer.runner.do_naive_dispatch_combine,
+            world_ep=state.ep.world_size, world_dp=state.dp.world_size, world_tp=state.tp.world_size)
         original = layer.runner._maybe_combine
         @functools.wraps(original)
         def capture_after_combine(*args, **kwargs):

@@ -16,6 +16,11 @@ test -s "$assets/cpu-records/$model/cpu-receipt.json"
 mkdir -p "$root/full-layer-capture"
 folder=$(mktemp -d "$root/full-layer-capture/$model-XXXXXXXX")
 echo "New collection: $folder"
+host_hooks=$(cd "$(dirname "$0")" && pwd)
+python3 "$host_hooks/freeze.py" begin "$folder" "$model" "$root/receipts/gate.json"
+python3 "$host_hooks/freeze.py" watch "$folder" "$model" >"$folder/freeze.log" 2>&1 &
+watcher=$!
+trap 'kill "$watcher" 2>/dev/null || true' EXIT
 hooks=/code/experiments/2026-12-01-evidence/full_layer
 common=(--rm --pull never --network none --ipc=host --hostname edmir --add-host edmir:127.0.0.1
   -v "$root/code:/code:ro" -v "$folder:/work" -e "PYTHONPATH=$hooks:/code/EDM-IR" --entrypoint python3)
@@ -34,6 +39,11 @@ docker run "${common[@]}" --gpus all -v "$assets/models/$model:/model:ro" -v "$a
     --manifest "$manifest" --model-dir /model \
     --source-lock /code/experiments/2026-11-17-real-moe-local/vllm-source-lock.json --out "/work/$model" \
     >"$folder/capture.log" 2>&1
+# The background watcher can publish an earlier phase while collection is
+# still running. Check both before reporting a complete model capture.
+python3 "$host_hooks/freeze.py" finalize "$folder" "$model"
+wait "$watcher"
+trap - EXIT
 for phase in PREFILL DECODE; do
     docker run "${common[@]}" "$image" "$hooks/validate_cpu.py" "/work/$model/workers" "${model}_$phase" \
         --identity-only --out "/work/$phase-identity.json"

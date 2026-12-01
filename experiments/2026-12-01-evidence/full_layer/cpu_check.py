@@ -9,6 +9,9 @@ import torch.nn.functional as F
 
 from capture_extension import capture_down, save_output
 from validate_cpu import compare, reference, sha
+from freeze import freeze, verify
+from make_design import ROOT
+from snapshots import snapshot_spec
 
 
 def other_layout(srcs, exts, layout):
@@ -58,18 +61,24 @@ def hooks_and_projection(model, top_k, local, phase):
             torch.testing.assert_close(a, b, atol=.00001, rtol=.00001)
     all_weights = torch.cat([src["router_weights"] for src in srcs])
     with TemporaryDirectory() as tmp:
-        out = Path(tmp)
+        attempt = Path(tmp)
+        out = attempt / model / "workers"
+        out.mkdir(parents=True)
+        (attempt / "attempt.json").write_text("{}")
+        (out.parent / "capture-config.json").write_text("{}")
         save = lambda path, data: path.write_text(json.dumps(data))
         unit = model + "_" + phase
+        spec = snapshot_spec(ROOT / "design", unit)
         for rank, (src, ext, target) in enumerate(zip(srcs, exts, expected)):
-            fields = dict(rank=rank, run_id="synthetic-test", snapshot=unit, layer=3, step=8)
+            fields = dict(rank=rank, run_id="synthetic-test", snapshot=unit, layer=spec["layer"], step=8)
             primary = out / "snapshots" / unit / f"rank-{rank}"
             primary.parent.mkdir(parents=True, exist_ok=True)
             torch.save(src, primary.with_suffix(".pt"))
             save(primary.with_suffix(".json"), dict(schema="edmir.gate-up-snapshot.v3", **fields,
-                 source_lock_sha256="a"*64, request_sha256="b"*64, tokens=list(range(live[rank])),
+                 model=spec["model"], model_revision=spec["revision"], padded_sizes=sizes,
+                 phase=spec["phase"], phase_ordinal=spec["ordinal"], source_lock_sha256="a"*64, request_sha256="b"*64, tokens=list(range(live[rank])),
                  snapshot_sha256=sha(primary.with_suffix(".pt"))))
-            layer = NS(activation="silu", apply_router_weight_on_input=False, layer_id=3,
+            layer = NS(activation="silu", apply_router_weight_on_input=False, layer_id=spec["layer"],
                        runner=NS(shared_experts=object() if rank % 2 else None))
             state = NS(rank=rank, out=out, config={"run_id": fields["run_id"]}, torch=torch,
                        current={"sizes": sizes, "snapshot": unit, "step": 8})
@@ -85,6 +94,17 @@ def hooks_and_projection(model, top_k, local, phase):
             payload = torch.load(out / "full-routed" / unit / f"rank-{rank}.pt", weights_only=True)
             assert torch.equal(payload["native_routed_output"], y)
             exts[rank] = payload
+        assert freeze(attempt, model, phase)
+        marker = attempt / (unit + ".ready.json")
+        verify(marker)
+        with (out / "full-routed" / unit / "rank-0.pt").open("ab") as changed:
+            changed.write(b"unexpected")
+        try:
+            verify(marker)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("changed transfer accepted")
         assert all(r["passed"] for r in compare(srcs, exts))
         exts[0]["native_routed_output"][0] += 8
         assert not compare(srcs, exts)[0]["passed"]
