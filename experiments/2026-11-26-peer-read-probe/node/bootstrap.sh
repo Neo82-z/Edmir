@@ -5,9 +5,9 @@
 #   models  the three model directories and the tools (about 160 GB), only needed for new captures.
 #           Runs at low priority so it can share the node with GPU work that is not being timed.
 # Safe to rerun: transfers resume and finished steps are skipped.
-#   CPU=shadeform@154.54.100.174 ./bootstrap.sh core
+#   CPU=reader@archive.example.org CPU_HOSTKEY_SHA256="<trusted SHA256 fingerprint>" ./bootstrap.sh core
 set -u
-cpu=${CPU:-shadeform@154.54.100.174}
+cpu=${CPU:?Set CPU to the SSH destination of your archive host}
 A=/srv/edmir-assets; R=/srv/edmir-run; B=$A/run-2026-11-26
 IMG=vllm-0.20.1-amd64.docker.tar
 SMALL="^(code-preflight|bridge|cpu-records|handoff|bootstrap)/"
@@ -23,7 +23,7 @@ case "${1:-}" in
 core)
   ssh-keyscan -t ed25519 ${cpu#*@} 2>/dev/null > /tmp/cpu.key
   fp=$(ssh-keygen -lf /tmp/cpu.key | awk '{print $2}')
-  [ "$fp" = "SHA256:D44ST9ZdqKJLOAfeb19RbwLI/OnD9eLDz8Ye3oRWeNM" ] || { log "CPU host key mismatch: $fp"; exit 9; }
+  [ "$fp" = "${CPU_HOSTKEY_SHA256:?Set the independently verified ED25519 fingerprint of the archive host}" ] || { log "CPU host key mismatch: $fp"; exit 9; }
   mkdir -p ~/.ssh; touch ~/.ssh/known_hosts
   grep -qF "$(awk '{print $3}' /tmp/cpu.key)" ~/.ssh/known_hosts || cat /tmp/cpu.key >> ~/.ssh/known_hosts
   sudo install -d -o "$(id -u)" -g "$(id -g)" $A $A/handoff $R $R/receipts $R/work $R/work/cache/triton $R/work/run $R/capture $R/logs
